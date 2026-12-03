@@ -1,4 +1,3 @@
-
 initial = (1, 2, 5,
            3, 4, 0,
            6, 7, 8)
@@ -7,50 +6,73 @@ goal = (1, 4, 2,
         3, 5, 0,
         6, 7, 8)
 
-moves = [-3, 3, -1, 1]
+moves = {'Up': -3, 'Down': 3, 'Left': -1, 'Right': 1}
 
 def display(state):
-    for i in range(0, 9, 3):
-        print(state[i:i+3])
+    for r in range(0, 9, 3):
+        print(' '.join(str(x) if x != 0 else '_' for x in state[r:r+3]))
     print()
 
-def dfs(start, goal):
-    stack = [(start, [])]
+def get_successors(state):
+    result = []
+    b = state.index(0)
+
+    for name, d in moves.items():
+        if name == 'Up' and b < 3:
+            continue
+        if name == 'Down' and b > 5:
+            continue
+        if name == 'Left' and b % 3 == 0:
+            continue
+        if name == 'Right' and b % 3 == 2:
+            continue
+
+        s = list(state)
+        s[b], s[b+d] = s[b+d], s[b]
+        result.append((name, tuple(s)))
+
+    return result
+
+def dfs(initial, goal, max_depth=10):
+    stack = [(initial, [], [initial])]
     visited = set()
+    expanded = 0
 
     while stack:
-        state, path = stack.pop()
+        state, path, states = stack.pop()
 
         if state == goal:
-            return path
+            return path, states, expanded
 
-        if state in visited:
+        if state in visited or len(path) >= max_depth:
             continue
 
         visited.add(state)
-        b = state.index(0)
+        expanded += 1
 
-        for d in moves:
-            new = b + d
+        for name, new_state in reversed(get_successors(state)):
+            if new_state not in visited:
+                stack.append((new_state, path + [name], states + [new_state]))
 
-            if 0 <= new < 9:
-                if (d == -1 and b % 3 == 0) or (d == 1 and b % 3 == 2):
-                    continue
+    return None, None, expanded
 
-                s = list(state)
-                s[b], s[new] = s[new], s[b]
-
-                stack.append((tuple(s), path + [d]))
-
-    return None
-
-print("Initial State:")
+print("Initial state:")
 display(initial)
 
-path = dfs(initial, goal)
+print("Goal state:")
+display(goal)
 
-if path:
-    print("Goal Found!")
-    print("Number of moves:", len(path))
+path, states, expanded = dfs(initial, goal)
+
+if path is None:
+    print("Goal not found")
 else:
-    print("Goal Not Found")
+    print("Goal found using DFS!")
+    print("Nodes expanded:", expanded)
+    print("Number of moves:", len(path))
+    print("Moves:", ' -> '.join(path))
+    print()
+
+    for i, s in enumerate(states):
+        print("Step", i, "" if i == 0 else "(" + path[i-1] + ")")
+        display(s) give easier code
