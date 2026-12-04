@@ -11,7 +11,7 @@ moves = {'Up': -3, 'Down': 3, 'Left': -1, 'Right': 1}
 
 def display(state):
     for r in range(0, 9, 3):
-        print(' '.join(str(x) if x != 0 else '_' for x in state[r:r+3]))
+        print(" ".join(state[0:i+3]))
     print()
 
 def get_successors(state):
