@@ -44,45 +44,41 @@ def get_successors(state):
  
     return result 
  
-def a_star(initial, goal): 
-    g = {initial: 0} 
-    f = {initial: misplaced_tiles(initial, goal)} 
-    parent = {initial: (None, None)} 
- 
-    open_list = [(f[initial], 0, initial)] 
-    counter = 1 
-    closed = set() 
- 
-    while open_list: 
-        fn, _, n = heapq.heappop(open_list) 
- 
-        if n in closed: 
-            continue 
- 
-        print("Expand: g =", g[n], "h =", fn-g[n], "f =", fn) 
-        display(n) 
- 
-        if n == goal: 
-            path = [] 
-            while parent[n][0] is not None: 
-                n, mv = parent[n] 
-                path.append(mv) 
-            return list(reversed(path)) 
- 
-        closed.add(n) 
- 
-        for mv, s in get_successors(n): 
-            new_g = g[n] + 1 
- 
-            if s not in g or new_g < g[s]: 
-                g[s] = new_g 
-                f[s] = g[s] + misplaced_tiles(s, goal) 
-                parent[s] = (n, mv) 
-                heapq.heappush(open_list, (f[s], counter, s)) 
-                counter += 1 
- 
+def a_star(initial, goal):
+    pq = [(misplaced_tiles(initial, goal), 0, initial)]
+    parent = {initial: (None, None)}
+    cost = {initial: 0}
+    visited = set()
+
+    while pq:
+        f, g, state = heapq.heappop(pq)
+
+        if state in visited:
+            continue
+
+        print("Expand: g =", g, "h =", f-g, "f =", f)
+        display(state)
+
+        if state == goal:
+            path = []
+            while parent[state][0] is not None:
+                prev, move = parent[state]
+                path.append(move)
+                state = prev
+            return path[::-1]
+
+        visited.add(state)
+
+        for move, next_state in get_successors(state):
+            new_g = g + 1
+
+            if next_state not in cost or new_g < cost[next_state]:
+                cost[next_state] = new_g
+                h = misplaced_tiles(next_state, goal)
+                parent[next_state] = (state, move)
+                heapq.heappush(pq, (new_g + h, new_g, next_state))
+
     return None 
- 
 print("Initial state:") 
 display(initial) 
  
